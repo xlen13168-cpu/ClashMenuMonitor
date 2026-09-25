@@ -16,6 +16,7 @@
 | Sources/main.swift | 首次配置加载、GUI 与只读诊断入口 |
 | Resources/Info.plist | 独立 bundle ID、图标、macOS 版本 |
 | Scripts/make-icon.swift | 自产矢量图标及多尺寸导出 |
+| Scripts/make-readme-preview.swift | 使用实际菜单栏绘制代码及示例数据生成首页预览 |
 | Scripts/public_files.py | 公开源文件白名单 |
 | Scripts/audit-public.py | 可移植的公开内容初步扫描 |
 | Scripts/package-release.py | app ZIP、源码 ZIP、SHA-256 校验 |

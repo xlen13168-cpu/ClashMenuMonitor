@@ -4,7 +4,25 @@
 
 原生 macOS 菜单栏 Mihomo 监控与节点选择工具。Swift + AppKit，无 Electron、网页壳或第三方运行依赖。
 
-![应用图标](docs/icon.png)
+**[下载 macOS 版 — Apple 芯片 / Intel 通用](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/download/v0.1.0/ClashMenuMonitorCommunity-0.1.0-universal.zip)** · [版本说明](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/tag/v0.1.0) · [从源码构建](#安装与构建)
+
+macOS 13+ · v0.1.0 预览版 · 免费开源（MIT）
+
+> 需要已运行的 Mihomo / Clash Verge 及 Unix 控制套接字。当前为 ad-hoc 签名，尚未经过 Apple 公证，macOS 可能阻止下载版打开；已知问题见版本说明，也可按下文从源码构建。
+
+![菜单栏浅色和深色示例：健康状态点、示例节点及固定位置的上下行速度](docs/menu-bar-preview.png)
+
+*由应用自身的菜单栏代码使用示例数据绘制，并非真实网络连接截图。应用界面目前为中文。*
+
+## 三步开始使用
+
+1. 下载并解压应用 ZIP，将 `ClashMenuMonitorCommunity.app` 拖入**应用程序**。
+2. 打开软件，连接已有 Mihomo Unix 套接字及运行 YAML，选择要控制的普通 **Selector** 代理组。
+3. 在顶部菜单栏查看当前节点和网速；点击即可手动换节点或开启自动选择，手动选择会关闭自动模式。
+
+本软件不提供订阅或代理服务，Codex / Google 专用组可以不配置。
+
+如果这个工具对你有帮助，欢迎点击仓库右上角 **⭐ Star**。遇到问题可以[提交反馈](https://github.com/xlen13168-cpu/ClashMenuMonitor/issues)，请先去除敏感信息。
 
 ## 功能
 

@@ -6,7 +6,25 @@ A native macOS menu bar app for monitoring Mihomo / Clash Verge traffic and prox
 
 Connect to an existing Mihomo Unix socket and choose your own proxy selector. Dedicated routes and download sampling are optional.
 
-![App icon](docs/icon.png)
+**[Download for macOS — Apple Silicon & Intel](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/download/v0.1.0/ClashMenuMonitorCommunity-0.1.0-universal.zip)** · [Release notes](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/tag/v0.1.0) · [Build from source](#installation-and-building)
+
+macOS 13+ · v0.1.0 preview · Free and open source (MIT)
+
+> Requires a running Mihomo / Clash Verge instance with a Unix control socket. The app is ad-hoc signed, not Apple-notarized; macOS may block the downloaded build. See the release notes for known issues and the source-build option below.
+
+![Light and dark menu bar previews showing a health dot, example node, and fixed-position traffic rates](docs/menu-bar-preview.png)
+
+*Rendered by the app's own menu bar code using example data, not a capture of a live connection. The app interface currently uses Chinese.*
+
+## Quick start
+
+1. Download and extract the app ZIP, then move `ClashMenuMonitorCommunity.app` to **Applications**.
+2. Open it and connect to your existing Mihomo Unix socket and runtime YAML. Choose the ordinary **Selector** you want to control.
+3. Check your node and traffic from the menu bar. Click to switch nodes or enable automatic selection; a manual choice turns automatic mode off.
+
+No subscription or proxy service is included. Dedicated Codex / Google groups are optional.
+
+If this tool is useful to you, please consider giving it a **⭐ Star** at the top of this repository. Found a problem? [Report an issue](https://github.com/xlen13168-cpu/ClashMenuMonitor/issues) with sensitive details removed.
 
 ## Features
 
