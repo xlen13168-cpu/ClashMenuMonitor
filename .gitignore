@@ -1,0 +1,10 @@
+build/
+dist/
+.DS_Store
+*.log
+control.json
+
+settings.json
+*.tmp
+__pycache__/
+*.pyc
