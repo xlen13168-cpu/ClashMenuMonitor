@@ -29,11 +29,12 @@ enum Settings {
 }
 
 enum MonitorError: Error, LocalizedError {
-    case credential, privatePermissions, transport, unauthorized, http(Int), malformed, missingNode, unresolved, rejected, isolation, uncertain, cancelled, probeUnsafe, probeRestore
+    case credential, privatePermissions, endpointConfiguration, transport, unauthorized, http(Int), malformed, missingNode, unresolved, rejected, isolation, uncertain, cancelled, probeUnsafe, probeRestore
     var errorDescription: String? {
         switch self {
         case .credential: return "无法安全读取控制密钥，请检查本机配置"
         case .privatePermissions: return "私有配置必须由当前用户持有，且权限为 600"
+        case .endpointConfiguration: return "运行 YAML 的 Unix 控制路径无效，请检查配置或在设置中使用手动路径"
         case .transport: return "Clash 未运行、控制套接字不可用或请求超时"
         case .unauthorized: return "控制接口拒绝鉴权，请检查本机密钥"
         case .http(let code): return "控制接口返回 HTTP \(code)"

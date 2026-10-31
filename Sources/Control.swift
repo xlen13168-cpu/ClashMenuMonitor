@@ -11,10 +11,11 @@ enum Credentials {
         return value
     }
     // Deliberately supports only a scalar top-level secret; rejects ambiguous YAML.
-    static func parseYAML(_ text: String) throws -> String {
-        let matches = text.components(separatedBy: .newlines).filter { $0.hasPrefix("secret:") }
+    static func parseYAML(_ text: String, key: String = "secret") throws -> String {
+        let prefix = key + ":"
+        let matches = text.components(separatedBy: .newlines).filter { $0.hasPrefix(prefix) }
         guard matches.count == 1 else { throw MonitorError.credential }
-        var raw = String(matches[0].dropFirst(7)).trimmingCharacters(in: .whitespaces)
+        var raw = String(matches[0].dropFirst(prefix.count)).trimmingCharacters(in: .whitespaces)
         if raw.hasPrefix("\"") {
             // JSON quoting is a safe subset of YAML double quoting.
             var escaped = false
@@ -60,6 +61,28 @@ enum Credentials {
     }
 }
 
+enum ControllerEndpoint {
+    static func resolve(runtimeText: String?, fallback: String = AppConfiguration.legacySocketPath) throws -> String {
+        guard let runtimeText,
+              runtimeText.components(separatedBy: .newlines).contains(where: { $0.hasPrefix("external-controller-unix:") }) else {
+            return fallback
+        }
+        guard let path = try? Credentials.parseYAML(runtimeText, key: "external-controller-unix"),
+              path.hasPrefix("/"), path.utf8.count < 104, !path.contains("://") else {
+            throw MonitorError.endpointConfiguration
+        }
+        return path
+    }
+    static func load(configuration: AppConfiguration) throws -> String {
+        guard configuration.usesRuntimeSocket else { return configuration.socketPath }
+        let file = configuration.credentialYAMLPath
+        guard FileManager.default.fileExists(atPath: file) else { return configuration.socketPath }
+        guard let data = FileManager.default.contents(atPath: file), data.count < 16 * 1024 * 1024,
+              let text = String(data: data, encoding: .utf8) else { throw MonitorError.endpointConfiguration }
+        return try resolve(runtimeText: text, fallback: configuration.socketPath)
+    }
+}
+
 struct CurlResult { let body: Data; let status: Int32 }
 enum CurlProcess {
     private static let ignoreBrokenPipe: Void = { signal(SIGPIPE, SIG_IGN) }()
@@ -101,17 +124,25 @@ enum CurlProcess {
 }
 
 final class MihomoClient: ProbeAPI {
-    let socket: String
+    let socketProvider: () throws -> String
     let secretProvider: () throws -> String
     let runner: ([String], String, TimeInterval) throws -> CurlResult
-    init(socket: String = Settings.socket, secretProvider: @escaping () throws -> String = Credentials.load,
+    init(socket: String? = nil, socketProvider: @escaping () throws -> String = { try ControllerEndpoint.load(configuration: Settings.configuration) },
+         secretProvider: @escaping () throws -> String = Credentials.load,
          runner: @escaping ([String], String, TimeInterval) throws -> CurlResult = { try CurlProcess.run(arguments: $0, configuration: $1, timeout: $2) }) {
-        self.socket = socket; self.secretProvider = secretProvider; self.runner = runner
+        self.socketProvider = socket.map { path in { path } } ?? socketProvider
+        self.secretProvider = secretProvider; self.runner = runner
+    }
+    convenience init(configuration: AppConfiguration) {
+        self.init(socketProvider: { try ControllerEndpoint.load(configuration: configuration) },
+                  secretProvider: { try Credentials.load(yamlPath: configuration.credentialYAMLPath) })
     }
     static func pathComponent(_ name: String) -> String {
         name.addingPercentEncoding(withAllowedCharacters: CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? ""
     }
     func request(_ path: String, method: String = "GET", payload: Data? = nil, streaming: Bool = false, timeout: Double = 3) throws -> (Data, Int) {
+        // Runtime paths can change after a Clash upgrade or restart; resolve on every request.
+        let socket = try socketProvider()
         let secret = try Credentials.validate(secretProvider())
         let args = ["--silent", "--show-error", "--noproxy", "*", "--unix-socket", socket,
                     "--connect-timeout", "1", "--max-time", String(timeout), "--max-filesize", "8388608", "--no-buffer",

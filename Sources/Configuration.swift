@@ -2,8 +2,12 @@ import Foundation
 import Darwin
 
 struct AppConfiguration: Codable, Equatable {
+    static let legacySocketPath = "/tmp/verge/verge-mihomo.sock"
     var schemaVersion = 1
     var socketPath = "/tmp/verge/verge-mihomo.sock"
+    // nil preserves decoding of v0.1.0 settings: default path migrates, custom paths stay manual.
+    var discoverSocketPath: Bool?
+    var usesRuntimeSocket: Bool { discoverSocketPath ?? (socketPath == Self.legacySocketPath) }
     var credentialYAMLPath = NSHomeDirectory() + "/Library/Application Support/io.github.clash-verge-rev.clash-verge-rev/clash-verge.yaml"
     var ordinaryGroup = ""
     var codexGroup = ""

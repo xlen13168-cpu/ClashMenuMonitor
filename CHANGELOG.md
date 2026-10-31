@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 — Clash Verge runtime socket compatibility
+
+- Discover `external-controller-unix` from the selected runtime YAML before each request, fixing connection failures after Clash Verge 2.5.8 moves its socket into the user's temporary directory.
+- Add a native automatic-discovery option while preserving manual Unix socket paths. Existing v0.1.0 default-path settings migrate automatically; custom paths remain manual.
+- Reject invalid or ambiguous explicit endpoints without TCP fallback. Keep Bearer authentication, ordinary-only switching and dedicated-group isolation unchanged.
+- Cover endpoint changes, old-setting migration and manual overrides with unit tests, native settings tests and a real-curl mock Unix socket integration test.
+
 ## 0.1.0 — community preview
 
 - Render the fixed-width indicator through the native status button image, including light/dark and highlighted appearances.

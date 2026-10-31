@@ -4,9 +4,9 @@
 
 原生 macOS 菜单栏 Mihomo 监控与节点选择工具。Swift + AppKit，无 Electron、网页壳或第三方运行依赖。
 
-**[下载 macOS 版 — Apple 芯片 / Intel 通用](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/download/v0.1.0/ClashMenuMonitorCommunity-0.1.0-universal.zip)** · [版本说明](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/tag/v0.1.0) · [从源码构建](#安装与构建)
+**[下载 macOS 版 — Apple 芯片 / Intel 通用](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/download/v0.1.1/ClashMenuMonitorCommunity-0.1.1-universal.zip)** · [版本说明](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/tag/v0.1.1) · [从源码构建](#安装与构建)
 
-macOS 13+ · v0.1.0 预览版 · 免费开源（MIT）
+macOS 13+ · v0.1.1 预览版 · 免费开源（MIT）
 
 > 需要已运行的 Mihomo / Clash Verge 及 Unix 控制套接字。当前为 ad-hoc 签名，尚未经过 Apple 公证，macOS 可能阻止下载版打开；已知问题见版本说明，也可按下文从源码构建。
 
@@ -35,7 +35,7 @@ macOS 13+ · v0.1.0 预览版 · 免费开源（MIT）
 - 可选独立下载采样，只有用户明确开启后才临时选择并恢复探测组。
 - 普通切换只写选定的普通组，要求 HTTP 204 与单组、全组回读确认。
 
-这是通用版预览 **0.1.0**，使用独立应用标识及配置目录。应用文件名为 `ClashMenuMonitorCommunity.app`，不会自动替换其他版本。
+这是通用版预览 **0.1.1**，使用独立应用标识及配置目录。应用文件名为 `ClashMenuMonitorCommunity.app`，不会自动替换其他版本。
 
 ## 环境要求
 
@@ -47,10 +47,13 @@ macOS 13+ · v0.1.0 预览版 · 免费开源（MIT）
 ## 首次使用
 
 1. 打开应用，首次启动自动显示设置；也可点击菜单栏的“设置…”。
-2. Clash Verge Rev 的常见套接字和运行配置路径会预填。其他 Mihomo 安装请填写自己的绝对路径，通过“选择…”指定包含顶层 `secret` 的 YAML 文件。
+2. Clash Verge Rev 的运行 YAML 路径会预填，默认勾选“从运行 YAML 自动读取控制套接字”。每次请求前读取 `external-controller-unix`，适配 Clash Verge 2.5.8 等更新后改变的路径；字段缺失时使用界面中的备用路径，明确但无效的值会报错，不回退 TCP。其他 Mihomo 安装可通过“选择…”指定自己的运行 YAML，或取消自动读取并填写手动 Unix 套接字路径。
+
 3. 点击“连接并读取代理组”，明确选择一个普通代理组。此步骤只读取控制接口，不切换线路。
 4. Codex、Google 和下载测速可全部留空，点击“保存并应用”即可开始监控。
 5. 如需自动选路，在菜单中点击“自动选择”并确认；不需要下载采样权限。每次启动、应用新设置时自动模式都关闭。
+
+从 v0.1.0 升级会保留原设置：原先使用默认套接字路径的配置自动启用发现，自定义路径继续使用手动模式。可在设置中切换方式，再连接并保存；不会改写 Clash 配置。
 
 应用界面目前使用中文；英文 README 中的英文按钮名是帮助理解的翻译，并非应用内语言切换。
 

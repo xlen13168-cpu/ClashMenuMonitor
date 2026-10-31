@@ -63,7 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         preferences.onRead = { [weak self] draft, completion in
             guard let self else { return }
             let task: (MonitorEngine) -> Snapshot = { engine in
-                let result = Result { try MihomoClient(socket: draft.socketPath, secretProvider: { try Credentials.load(yamlPath: draft.credentialYAMLPath) }).graph() }
+                let result = Result { try MihomoClient(configuration: draft).graph() }
                 DispatchQueue.main.async { completion(result) }
                 return engine.snapshot
             }
@@ -262,7 +262,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             try ConfigurationStore.save(config)
             // No worker is executing and no old operation is pending across this boundary.
             Settings.configuration = config
-            api = MihomoClient(socket: config.socketPath, secretProvider: { try Credentials.load(yamlPath: config.credentialYAMLPath) })
+            api = MihomoClient(configuration: config)
             engine = makeEngine(); snapshot = Snapshot(); menuBarTraffic = MenuBarTraffic()
             preferences.close(); render(); refresh(force: true)
         } catch { preferences.showError((error as? ConfigurationError)?.errorDescription ?? "保存失败，请检查本机配置目录权限。") }

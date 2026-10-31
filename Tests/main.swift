@@ -63,7 +63,7 @@ func response(_ body: String, code: Int = 200, exit: Int32 = 0) -> CurlResult {
 }
 let syntheticToken = "unit-fixture-\(UUID().uuidString)"
 func client(_ result: CurlResult) -> MihomoClient {
-    MihomoClient(secretProvider: { syntheticToken }, runner: { _, _, _ in result })
+    MihomoClient(socket: "/tmp/cmm-unit-fixture.sock", secretProvider: { syntheticToken }, runner: { _, _, _ in result })
 }
 
 test("rate B/s") { Display.rate(128) == "128 B/s" }
@@ -110,9 +110,76 @@ test("raw YAML scalar and comment") { try Credentials.parseYAML("secret: fixture
 test("quoted YAML scalar") { try Credentials.parseYAML("secret: \"fix\\\"ture\" # x") == "fix\"ture" && Credentials.parseYAML("secret: 'fix''ture' # x") == "fix'ture" }
 test("ambiguous empty multiline secret rejected") { ["secret: ''", "secret: |\n  abc", "secret: a\nsecret: b", "secret: \"abc\"garbage", "secret: null", "secret: # comment"].allSatisfy { text in rejects { _ = try Credentials.parseYAML(text) } } }
 test("header injection rejected") { rejects { _ = try Credentials.validate("test\r\nX-Evil: true") } }
+test("runtime Unix socket overrides legacy and TCP fields") {
+    try ControllerEndpoint.resolve(runtimeText: "external-controller: 127.0.0.1:9097\nexternal-controller-unix: /var/folders/unit/T/verge-mihomo.sock\n") == "/var/folders/unit/T/verge-mihomo.sock"
+}
+test("v0.1.0 settings migrate only the default socket to discovery") {
+    let data = try JSONEncoder().encode(AppConfiguration())
+    var object = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+    object.removeValue(forKey: "discoverSocketPath")
+    let oldDefault = try JSONDecoder().decode(AppConfiguration.self, from: JSONSerialization.data(withJSONObject: object))
+    object["socketPath"] = "/tmp/custom.sock"
+    let oldCustom = try JSONDecoder().decode(AppConfiguration.self, from: JSONSerialization.data(withJSONObject: object))
+    return oldDefault.usesRuntimeSocket && !oldCustom.usesRuntimeSocket
+}
+test("explicit manual endpoint ignores runtime YAML and round trips") {
+    var config = AppConfiguration(); config.discoverSocketPath = false
+    config.credentialYAMLPath = "/tmp/no-runtime-required.yaml"
+    let decoded = try JSONDecoder().decode(AppConfiguration.self, from: JSONEncoder().encode(config))
+    let path = try ControllerEndpoint.load(configuration: decoded)
+    return !decoded.usesRuntimeSocket && path == config.socketPath
+}
+test("runtime endpoint rejects oversized Unix paths") {
+    rejects { _ = try ControllerEndpoint.resolve(runtimeText: "external-controller-unix: /" + String(repeating: "a", count: 104)) }
+}
+test("quoted runtime sockets preserve spaces and escaped scalars") {
+    try ControllerEndpoint.resolve(runtimeText: "external-controller-unix: '/tmp/test space.sock' # comment") == "/tmp/test space.sock"
+        && ControllerEndpoint.resolve(runtimeText: "external-controller-unix: \"/tmp/test.sock\" # comment") == "/tmp/test.sock"
+}
+test("old runtime without Unix field retains legacy path") {
+    try ControllerEndpoint.resolve(runtimeText: "secret: fixture") == AppConfiguration.legacySocketPath
+        && ControllerEndpoint.resolve(runtimeText: nil) == AppConfiguration.legacySocketPath
+}
+test("invalid explicit Unix endpoints never fall back") {
+    ["''", "null", "relative.sock", "http://localhost:9097", "|\n  /tmp/a.sock", "\"/tmp/a\\n.sock\""].allSatisfy {
+        value in rejects { _ = try ControllerEndpoint.resolve(runtimeText: "external-controller-unix: " + value) }
+    }
+}
+test("duplicate Unix endpoint is rejected") {
+    rejects { _ = try ControllerEndpoint.resolve(runtimeText: "external-controller-unix: /tmp/a.sock\nexternal-controller-unix: /tmp/b.sock") }
+}
+test("runtime socket is reread for each request after an upgrade") {
+    var runtime = "external-controller-unix: /tmp/before.sock"
+    var paths: [String] = []
+    let api = MihomoClient(socketProvider: { try ControllerEndpoint.resolve(runtimeText: runtime) }, secretProvider: { syntheticToken }, runner: { args, _, _ in
+        if let index = args.firstIndex(of: "--unix-socket") { paths.append(args[index + 1]) }
+        return response("{\"up\":1,\"down\":2}")
+    })
+    _ = try api.traffic()
+    runtime = "external-controller-unix: /tmp/after.sock"
+    _ = try api.traffic()
+    return paths == ["/tmp/before.sock", "/tmp/after.sock"]
+}
+test("explicit diagnostic socket overrides runtime discovery") {
+    var path = ""
+    let api = MihomoClient(socket: "/tmp/offline-fixture.sock", socketProvider: { throw MonitorError.endpointConfiguration }, secretProvider: { syntheticToken }, runner: { args, _, _ in
+        if let index = args.firstIndex(of: "--unix-socket") { path = args[index + 1] }
+        return response("{\"up\":1,\"down\":2}")
+    })
+    _ = try api.traffic()
+    return path == "/tmp/offline-fixture.sock"
+}
+test("invalid socket config prevents transport and exposes only safe error") {
+    var calls = 0
+    let api = MihomoClient(socketProvider: { throw MonitorError.endpointConfiguration }, secretProvider: { syntheticToken }, runner: { _, _, _ in
+        calls += 1; return response("{}")
+    })
+    let state = MonitorEngine(api: api).refresh(force: true)
+    return calls == 0 && !state.controlOK && state.status == MonitorError.endpointConfiguration.errorDescription
+}
 test("Bearer only on stdin no argv token") {
     var checked = false
-    let api = MihomoClient(secretProvider: { syntheticToken }, runner: { args, config, _ in
+    let api = MihomoClient(socket: "/tmp/cmm-unit-fixture.sock", secretProvider: { syntheticToken }, runner: { args, config, _ in
         checked = !args.joined().contains(syntheticToken) && config.contains("Authorization: Bearer " + syntheticToken) && args.contains("--unix-socket") && args.contains("--noproxy")
         return response("{\"up\":1,\"down\":2}", exit: 28)
     })
@@ -126,7 +193,7 @@ test("HTTP failure rejected") { rejects { _ = try client(response("{}", code: 50
 test("empty proxies rejected") { rejects { _ = try client(response("{\"proxies\":{}}")).graph() } }
 test("PUT requires HTTP 204") {
     var reachedPUT = false
-    let api = MihomoClient(secretProvider: { syntheticToken }, runner: { args, _, _ in
+    let api = MihomoClient(socket: "/tmp/cmm-unit-fixture.sock", secretProvider: { syntheticToken }, runner: { args, _, _ in
         reachedPUT = args.contains("PUT")
         return response("{}", code: 200)
     })
@@ -398,7 +465,7 @@ test("removed subscription node disappears from pool and inventory") {
 }
 test("failed first delay target uses second independent target") {
     var urls: [String] = []
-    let api = MihomoClient(secretProvider: { syntheticToken }, runner: { args, _, _ in
+    let api = MihomoClient(socket: "/tmp/cmm-unit-fixture.sock", secretProvider: { syntheticToken }, runner: { args, _, _ in
         urls.append(args.last!)
         return urls.count == 1 ? response("{}", code: 503) : response("{\"delay\":140}")
     })
@@ -407,12 +474,12 @@ test("failed first delay target uses second independent target") {
 }
 test("successful first target does not double probe") {
     var calls = 0
-    let api = MihomoClient(secretProvider: { syntheticToken }, runner: { _, _, _ in calls += 1; return response("{\"delay\":140}") })
+    let api = MihomoClient(socket: "/tmp/cmm-unit-fixture.sock", secretProvider: { syntheticToken }, runner: { _, _, _ in calls += 1; return response("{\"delay\":140}") })
     return try api.delay(node: "test") == 140 && calls == 1
 }
 test("authentication failure never retries alternate target") {
     var calls = 0
-    let api = MihomoClient(secretProvider: { syntheticToken }, runner: { _, _, _ in calls += 1; return response("{}", code: 401) })
+    let api = MihomoClient(socket: "/tmp/cmm-unit-fixture.sock", secretProvider: { syntheticToken }, runner: { _, _, _ in calls += 1; return response("{}", code: 401) })
     return rejects { _ = try api.delay(node: "test") } && calls == 1
 }
 test("dynamic candidates share a global five-download budget") {

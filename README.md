@@ -6,9 +6,9 @@ A native macOS menu bar app for monitoring Mihomo / Clash Verge traffic and prox
 
 Connect to an existing Mihomo Unix socket and choose your own proxy selector. Dedicated routes and download sampling are optional.
 
-**[Download for macOS — Apple Silicon & Intel](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/download/v0.1.0/ClashMenuMonitorCommunity-0.1.0-universal.zip)** · [Release notes](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/tag/v0.1.0) · [Build from source](#installation-and-building)
+**[Download for macOS — Apple Silicon & Intel](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/download/v0.1.1/ClashMenuMonitorCommunity-0.1.1-universal.zip)** · [Release notes](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/tag/v0.1.1) · [Build from source](#installation-and-building)
 
-macOS 13+ · v0.1.0 preview · Free and open source (MIT)
+macOS 13+ · v0.1.1 preview · Free and open source (MIT)
 
 > Requires a running Mihomo / Clash Verge instance with a Unix control socket. The app is ad-hoc signed, not Apple-notarized; macOS may block the downloaded build. See the release notes for known issues and the source-build option below.
 
@@ -37,7 +37,7 @@ If this tool is useful to you, please consider giving it a **⭐ Star** at the t
 - Optional isolated download sampling, which temporarily selects and restores a probe group only after you explicitly enable it.
 - Ordinary node switching writes only to your selected ordinary group and requires HTTP 204 plus verification through both group and full-inventory reads.
 
-This is community preview **0.1.0**, with its own application identifier and settings directory. The app bundle is named `ClashMenuMonitorCommunity.app`; it does not automatically replace other editions.
+This is community preview **0.1.1**, with its own application identifier and settings directory. The app bundle is named `ClashMenuMonitorCommunity.app`; it does not automatically replace other editions.
 
 ## Requirements
 
@@ -49,10 +49,13 @@ This is community preview **0.1.0**, with its own application identifier and set
 ## First launch
 
 1. Open the app. Settings appear on first launch and are also available from **设置…** (Settings) in the menu bar.
-2. Common Clash Verge Rev socket and runtime configuration paths are prefilled. For other Mihomo installations, enter your own absolute paths and use **选择…** (Choose) to select a YAML file containing a top-level `secret`.
+2. The runtime YAML path for Clash Verge Rev is prefilled. **从运行 YAML 自动读取控制套接字** (Read the socket from runtime YAML) is on by default: the app reads `external-controller-unix` before each request, including after upgrades such as Clash Verge 2.5.8. If the field is absent, it uses the displayed fallback path. Invalid explicit values are rejected; there is no TCP fallback. For another Mihomo installation, select its runtime YAML with **选择…** (Choose), or turn off automatic discovery and enter a manual Unix socket path.
+
 3. Click **连接并读取代理组** (Connect and read proxy groups), then explicitly choose an ordinary proxy group. This step only reads the control API; it does not switch routes.
 4. Codex, Google, and download sampling settings can all remain empty. Click **保存并应用** (Save and apply) to start monitoring.
 5. To enable automatic selection, choose **自动选择** (Automatic selection) in the menu and confirm. Download sampling permission is not required. Automatic mode starts off on every launch and whenever new settings are applied.
+
+Upgrading from v0.1.0 preserves existing settings: the old default socket path enables discovery automatically; custom paths remain manual. You can change this in Settings, then reconnect and save. No Clash configuration is modified.
 
 The app interface currently uses Chinese labels. The English labels above are translations to help you navigate it.
 

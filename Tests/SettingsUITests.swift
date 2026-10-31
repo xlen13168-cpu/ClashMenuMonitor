@@ -53,6 +53,17 @@ import AppKit
         precondition(writes.count == 2, "Duplicate production groups rejected")
         choose("Google 组（可选）", "")
 
+        let discovery = button("从运行 YAML 自动读取控制套接字")
+        precondition(discovery.state == .off, "Custom v0.1.0 paths remain manual")
+        discovery.performClick(nil)
+        precondition(!button("保存并应用").isEnabled, "Mode changes invalidate loaded groups")
+        button("连接并读取代理组").performClick(nil)
+        choose("普通代理组（必选）", "Choose")
+        button("保存并应用").performClick(nil)
+        precondition(writes.last?.discoverSocketPath == true)
+        prefs.present(AppConfiguration(), displayWindow: false)
+        precondition(discovery.state == .on, "Default settings discover runtime endpoint")
+
         prefs.present(config, displayWindow: false)
         button("连接并读取代理组").performClick(nil)
         choose("普通代理组（必选）", "Choose")

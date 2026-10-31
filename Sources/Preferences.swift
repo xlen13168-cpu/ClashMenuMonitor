@@ -8,6 +8,7 @@ final class PreferencesController: NSWindowController {
     private var generation = 0
     private var loadedSocket = ""
     private var loadedYAML = ""
+    private var loadedDiscovery = false
     private var fields: [String: NSTextField] = [:]
     private var choices: [String: NSPopUpButton] = [:]
     private var checks: [String: NSButton] = [:]
@@ -30,10 +31,13 @@ final class PreferencesController: NSWindowController {
             item.view = view; tabs.addTabViewItem(item); return view
         }
         let connection = page("连接与代理组")
-        textField("socket", title: "控制套接字", y: 325, in: connection)
-        textField("yaml", title: "密钥来源 YAML", y: 285, in: connection, width: 330)
+        let discover = NSButton(checkboxWithTitle: "从运行 YAML 自动读取控制套接字", target: self, action: #selector(discoveryChanged))
+        discover.frame = NSRect(x: 150, y: 350, width: 412, height: 22)
+        checks["discover"] = discover; connection.addSubview(discover)
+        textField("socket", title: "手动 / 备用路径", y: 315, in: connection)
+        textField("yaml", title: "运行 / 密钥 YAML", y: 275, in: connection, width: 330)
         let browse = NSButton(title: "选择…", target: self, action: #selector(browseYAML))
-        browse.frame = NSRect(x: 487, y: 283, width: 76, height: 28); connection.addSubview(browse)
+        browse.frame = NSRect(x: 487, y: 273, width: 76, height: 28); connection.addSubview(browse)
         readButton.target = self; readButton.action = #selector(readGroups)
         readButton.frame = NSRect(x: 150, y: 240, width: 195, height: 30); connection.addSubview(readButton)
         popup("ordinary", title: "普通代理组（必选）", y: 195, in: connection)
@@ -81,6 +85,8 @@ final class PreferencesController: NSWindowController {
         generation += 1
         base = config; graph = nil; loadedSocket = ""; loadedYAML = ""
         fields["socket"]?.stringValue = config.socketPath; fields["yaml"]?.stringValue = config.credentialYAMLPath
+        checks["discover"]?.state = config.usesRuntimeSocket ? .on : .off
+        fields["socket"]?.isEnabled = !config.usesRuntimeSocket
         fields["listener"]?.stringValue = config.probeListenerName; fields["port"]?.stringValue = config.probePort.map(String.init) ?? ""
         checks["hk"]?.state = config.excludeHongKong ? .on : .off
         checks["multiplier"]?.state = config.excludeHighMultiplier ? .on : .off
@@ -103,9 +109,16 @@ final class PreferencesController: NSWindowController {
     private func selected(_ key: String) -> String { choices[key]?.selectedItem?.representedObject as? String ?? "" }
     private func endpoint() -> AppConfiguration {
         var draft = AppConfiguration()
+        draft.discoverSocketPath = checks["discover"]?.state == .on
         draft.socketPath = fields["socket"]!.stringValue.trimmingCharacters(in: .whitespaces)
         draft.credentialYAMLPath = fields["yaml"]!.stringValue.trimmingCharacters(in: .whitespaces)
         return draft
+    }
+    @objc private func discoveryChanged() {
+        fields["socket"]?.isEnabled = checks["discover"]?.state != .on
+        generation += 1; graph = nil
+        saveButton.isEnabled = false; readButton.isEnabled = true
+        message.stringValue = "连接方式已改变，请重新读取代理组。"
     }
     @objc private func readGroups() {
         let draft = endpoint()
@@ -121,6 +134,7 @@ final class PreferencesController: NSWindowController {
             switch result {
             case .success(let graph):
                 self.graph = graph; self.loadedSocket = draft.socketPath; self.loadedYAML = draft.credentialYAMLPath
+                self.loadedDiscovery = draft.usesRuntimeSocket
                 let groups = graph.proxies.keys.filter { graph.proxies[$0]?.all != nil }
                 let selectors = groups.filter { graph.proxies[$0]?.type == "Selector" }
                 self.fill("ordinary", names: selectors, selected: self.base.ordinaryGroup)
@@ -145,7 +159,8 @@ final class PreferencesController: NSWindowController {
     }
     @objc private func save() {
         var draft = endpoint()
-        guard let graph, draft.socketPath == loadedSocket, draft.credentialYAMLPath == loadedYAML else {
+        guard let graph, draft.socketPath == loadedSocket, draft.credentialYAMLPath == loadedYAML,
+              draft.usesRuntimeSocket == loadedDiscovery else {
             message.stringValue = "连接路径已改变，请重新读取代理组。"; return
         }
         draft.ordinaryGroup = selected("ordinary"); draft.codexGroup = selected("codex")

@@ -2,6 +2,8 @@
 
 通用版独立于已有定制版；源码导出按白名单选择，不包含外层工作区、已安装应用或本机配置。
 
+0.1.1 更新范围：Sources 下的 Configuration、Control、Core、App、Preferences；Tests 下的 main、SettingsUITests、SocketSwitch、socket_integration；版本声明、双语 README、CHANGELOG、验证记录、此清单和设置预览图。应用 ZIP、源码 ZIP 和 SHA256SUMS 由 release.sh / Scripts/package-release.py 生成，仅附加到 GitHub Release，不提交构建目录。
+
 | 范围 | 用途 |
 | --- | --- |
 | Sources/Configuration.swift | 可选代理组、连接参数、隔离校验、0600 私有配置读写 |
