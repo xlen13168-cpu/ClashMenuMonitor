@@ -37,6 +37,6 @@ import AppKit
         }
         NSGraphicsContext.restoreGraphicsState()
         try bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "build/status-layout-preview.png"))
-        print("PASS rendered native status button image: fixed \(width) pt width, stacked rates, light/dark")
+        print("PASS rendered native status button image: fixed 156 pt width, 1/2/3 digits, light/dark")
     }
 }

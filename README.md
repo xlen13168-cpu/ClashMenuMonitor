@@ -6,9 +6,9 @@ A native macOS menu bar app for monitoring Mihomo / Clash Verge traffic and prox
 
 Connect to an existing Mihomo Unix socket and choose your own proxy selector. Dedicated routes and download sampling are optional.
 
-**[Download for macOS — Apple Silicon & Intel](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/download/v0.1.2/ClashMenuMonitorCommunity-0.1.2-universal.zip)** · [Release notes](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/tag/v0.1.2) · [Build from source](#installation-and-building)
+**[Download for macOS — Apple Silicon & Intel](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/download/v0.1.1/ClashMenuMonitorCommunity-0.1.1-universal.zip)** · [Release notes](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/tag/v0.1.1) · [Build from source](#installation-and-building)
 
-macOS 13+ · v0.1.2 preview · Free and open source (MIT)
+macOS 13+ · v0.1.1 preview · Free and open source (MIT)
 
 > Requires a running Mihomo / Clash Verge instance with a Unix control socket. The app is ad-hoc signed, not Apple-notarized; macOS may block the downloaded build. See the release notes for known issues and the source-build option below.
 
@@ -28,7 +28,7 @@ If this tool is useful to you, please consider giving it a **⭐ Star** at the t
 
 ## Features
 
-- The 102-point menu bar indicator shows the current node and health dot beside two rows of traffic. Download (↓) is on top and upload (↑) is below. Right-aligned monospaced rates update once a minute.
+- Fixed-width menu bar indicator with a health dot, current node, and download/upload rates. Monospaced digits stay in place; the displayed average updates once a minute.
 - Live traffic and detailed status in a submenu, with recursive resolution of the ordinary proxy's actual node.
 - Dynamic node discovery from your ordinary Selector, a complete manual list, and up to six rotating candidates.
 - Latency recommendations and automatic selection without requiring Codex, Google, or a dedicated test port. Selecting a node manually turns automatic mode off.
@@ -37,7 +37,7 @@ If this tool is useful to you, please consider giving it a **⭐ Star** at the t
 - Optional isolated download sampling, which temporarily selects and restores a probe group only after you explicitly enable it.
 - Ordinary node switching writes only to your selected ordinary group and requires HTTP 204 plus verification through both group and full-inventory reads.
 
-This is community preview **0.1.2**, with its own application identifier and settings directory. The app bundle is named `ClashMenuMonitorCommunity.app`; it does not automatically replace other editions.
+This is community preview **0.1.1**, with its own application identifier and settings directory. The app bundle is named `ClashMenuMonitorCommunity.app`; it does not automatically replace other editions.
 
 ## Requirements
 
