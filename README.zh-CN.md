@@ -4,9 +4,9 @@
 
 原生 macOS 菜单栏 Mihomo 监控与节点选择工具。Swift + AppKit，无 Electron、网页壳或第三方运行依赖。
 
-**[下载 macOS 版 — Apple 芯片 / Intel 通用](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/download/v0.1.1/ClashMenuMonitorCommunity-0.1.1-universal.zip)** · [版本说明](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/tag/v0.1.1) · [从源码构建](#安装与构建)
+**[下载 macOS 版 — Apple 芯片 / Intel 通用](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/download/v0.1.2/ClashMenuMonitorCommunity-0.1.2-universal.zip)** · [版本说明](https://github.com/xlen13168-cpu/ClashMenuMonitor/releases/tag/v0.1.2) · [从源码构建](#安装与构建)
 
-macOS 13+ · v0.1.1 预览版 · 免费开源（MIT）
+macOS 13+ · v0.1.2 预览版 · 免费开源（MIT）
 
 > 需要已运行的 Mihomo / Clash Verge 及 Unix 控制套接字。当前为 ad-hoc 签名，尚未经过 Apple 公证，macOS 可能阻止下载版打开；已知问题见版本说明，也可按下文从源码构建。
 
@@ -26,7 +26,7 @@ macOS 13+ · v0.1.1 预览版 · 免费开源（MIT）
 
 ## 功能
 
-- 固定宽度菜单栏：状态点、当前节点、下载和上传；等宽数字，每分钟更新采样均速。
+- 菜单栏内容宽度为 102 点。节点名和状态点右侧分两行显示网速，上方是下载（↓），下方是上传（↑）。等宽数字右对齐，每分钟更新一次均速。
 - 实时流量与详细状态收进子菜单，普通节点名称递归解析。
 - 从普通 Selector 动态发现节点，保留完整手动列表和最多 6 个轮换候选。
 - 延迟推荐与自动选择不依赖 Codex、Google 或独立测速端口；手动选择立即关闭自动。
@@ -35,7 +35,7 @@ macOS 13+ · v0.1.1 预览版 · 免费开源（MIT）
 - 可选独立下载采样，只有用户明确开启后才临时选择并恢复探测组。
 - 普通切换只写选定的普通组，要求 HTTP 204 与单组、全组回读确认。
 
-这是通用版预览 **0.1.1**，使用独立应用标识及配置目录。应用文件名为 `ClashMenuMonitorCommunity.app`，不会自动替换其他版本。
+这是通用版预览 **0.1.2**，使用独立应用标识及配置目录。应用文件名为 `ClashMenuMonitorCommunity.app`，不会自动替换其他版本。
 
 ## 环境要求
 

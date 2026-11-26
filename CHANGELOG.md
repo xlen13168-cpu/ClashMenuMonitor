@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 — Compact menu bar
+
+- Stack download (↓) above upload (↑) beside the node name and health dot. The status image is now 102 points wide, down from 156.
+- Keep speed values right-aligned in fixed columns as the minute average changes.
+
 ## 0.1.1 — Clash Verge runtime socket compatibility
 
 - Discover `external-controller-unix` from the selected runtime YAML before each request, fixing connection failures after Clash Verge 2.5.8 moves its socket into the user's temporary directory.

@@ -2,7 +2,7 @@ import AppKit
 
 // Fixed geometry prevents both speed fields and adjacent system items from moving.
 final class StatusContentView: NSView {
-    static let width: CGFloat = 156
+    static let width: CGFloat = 102
     struct Content: Equatable {
         var name = "Clash"
         var marker = ""
@@ -40,28 +40,32 @@ final class StatusContentView: NSView {
         let dotColor: NSColor = content.color == .green ? .systemGreen : content.color == .yellow ? .systemYellow : .systemRed
         dotColor.setFill()
         if content.marker.isEmpty {
-            NSBezierPath(ovalIn: NSRect(x: 4, y: (bounds.height - 8) / 2, width: 8, height: 8)).fill()
+            NSBezierPath(ovalIn: NSRect(x: 2, y: bounds.midY - 3.5, width: 7, height: 7)).fill()
         }
         let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
-        func label(_ value: String, x: CGFloat, width: CGFloat, alignment: NSTextAlignment = .left, numeric: Bool = false) {
+        func label(_ value: String, x: CGFloat, width: CGFloat, midY: CGFloat,
+                   font: NSFont, alignment: NSTextAlignment = .left) {
             let paragraph = NSMutableParagraphStyle()
             paragraph.alignment = alignment
             paragraph.lineBreakMode = .byTruncatingTail
-            let height: CGFloat = 16
-            (value as NSString).draw(in: NSRect(x: x, y: (bounds.height - height) / 2, width: width, height: height),
-                                    withAttributes: [.font: numeric ? NSFont.monospacedSystemFont(ofSize: 11, weight: .regular) : font, .foregroundColor: textColor, .paragraphStyle: paragraph])
+            let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: textColor, .paragraphStyle: paragraph]
+            let height = ceil((value as NSString).size(withAttributes: attributes).height)
+            (value as NSString).draw(in: NSRect(x: x, y: midY - height / 2, width: width, height: height),
+                                     withAttributes: attributes)
         }
         // Feedback shares the indicator slot instead of reserving an empty column.
         if !content.marker.isEmpty {
-            label(content.marker, x: 2, width: 12, alignment: .center)
+            label(content.marker, x: 0, width: 12, midY: bounds.midY, font: font, alignment: .center)
         }
-        label(content.name, x: 16, width: 46)
-        label("↓", x: 64, width: 9)
-        label(content.down.number, x: 73, width: 27, alignment: .right, numeric: true)
-        label(content.down.unit, x: 100, width: 8)
-        label("↑", x: 109, width: 9)
-        label(content.up.number, x: 118, width: 27, alignment: .right, numeric: true)
-        label(content.up.unit, x: 145, width: 8)
+        label(content.name, x: 12, width: 46, midY: bounds.midY, font: font)
+        let rateFont = NSFont.monospacedSystemFont(ofSize: 10, weight: .medium)
+        func rate(_ value: Display.RateParts, arrow: String, midY: CGFloat) {
+            label(arrow, x: 60, width: 8, midY: midY, font: rateFont)
+            label(value.number, x: 68, width: 25, midY: midY, font: rateFont, alignment: .right)
+            label(value.unit, x: 94, width: 8, midY: midY, font: rateFont)
+        }
+        rate(content.down, arrow: "↓", midY: bounds.midY - 5.5)
+        rate(content.up, arrow: "↑", midY: bounds.midY + 5.5)
     }
     override func viewDidChangeEffectiveAppearance() { super.viewDidChangeEffectiveAppearance(); needsDisplay = true }
 }
